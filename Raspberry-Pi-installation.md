@@ -48,7 +48,9 @@ To configure the Raspberry Pi run the following command:
 - Run: "Internationalisations Options". Change timezone. Correct time is important when working with bats.
 - Run: "Advanced Options". Change hostname if there are more than one Raspberry Pi in the network. For example "wurb-1"
 
-If the hostname is changed don't forget to use the new name when accessing the Raspberry Pi via ssh after next reboot, e.g. "ssh pi@wurb-1.local"
+If the hostname is changed don't forget to use the new name when accessing the Raspberry Pi via ssh after next reboot, e.g: 
+
+    ssh pi@wurb-1.local
 
 ### WiFi
 
@@ -84,16 +86,11 @@ Reboot and check if the if WiFi is up and running. If it is you can remove the E
 
 ### USB memory or USB disk
 
-If you want to store files on a USB memory or disk you need to mount that media. The commands below should be done once. Run the first command row without and with the USB memory/disk. I my setup I noticed that it was named "sda1". Use that for mount and unmount commands later.:
+If you want to store files on a USB memory or disk you need to mount that media. The commands below should be done once. Run the first command row without and with the USB memory/disk. In my setup I noticed that it was named "sda1". Use that for mount and unmount commands later.:
 
     ls -l /dev/disk/by-uuid/
     sudo mkdir /media/usb
     sudo chown -R pi:pi /media/usb/
-
-Commands to mount/unmount the USB media:
-
-    sudo mount /dev/sda1 /media/usb -o uid=pi,gid=pi
-    sudo umount /dev/sda1
 
 To mount the USB memory/disk at startup you need to edit this file:  
 
@@ -102,6 +99,11 @@ To mount the USB memory/disk at startup you need to edit this file:
 Add this before "exit 0":
 
     sudo mount /dev/sda1 /media/usb -o uid=pi,gid=pi
+
+Commands to mount/unmount the USB media. If you always shut down the Raspberry Pi before you remove the USB media you don't need those commands if the mount is automatically done at startup.:
+
+    sudo mount /dev/sda1 /media/usb -o uid=pi,gid=pi
+    sudo umount /dev/sda1
 
 ### Python, install modules
 
@@ -130,7 +132,7 @@ Python 2.7 should already be installed on your Raspberry Pi. Install aditional p
 
 ### Configure CloudedBats
 
-The CloudedBats web server can be configured by editing the settings.py file. Replace all places where you find the text string "<REPLACE>". Also modify other past like time zone etc.
+The CloudedBats web server can be configured by editing the settings.py file. Replace all places where you find the text string "REPLACE". Also modify other past like time zone etc.
 
     sudo nano /home/pi/cloudedbats_webserver/django_cloudedbats_wurb/django_cloudedbats_wurb/settings.py
 
