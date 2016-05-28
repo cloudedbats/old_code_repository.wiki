@@ -1,8 +1,8 @@
 # CloudedBats on Raspberry Pi - installation
 
-**DRAFT. (Not fully tested. Public version of the CloudedBats software not available yet. Maybe wrong version of PyAudio installed.)** 
-
 Some notes on this installation guide:
+
+- This installation guide describes how to install the CloudedBats software on the minimal version of Raspbian called "Raspbian Jessie Lite". Basic knowledge of how Linux is handled via a terminal window is a prerequisite.
 
 - If you already have a running Raspberry Pi, just skip to the sections "Python, install modules", "Download and install CloudedBats" and "Start the CloudedBats web server".
 
@@ -12,7 +12,7 @@ Some notes on this installation guide:
 
 - If multiple units should be used it is possible to install everything on one Raspberry Pi first and then make clones of the SD cards. It is also recommended to have backup SD cards since the card can be corrupt in case of power failure during a write access.
 
-- Since this is my first Raspberry Pi project please contact me at info@cloudedbats.org if you know better ways to do the installation.
+- This is my first Raspberry Pi project. Please contact me at info@cloudedbats.org if you know better ways to do the installation.
 
 ### Raspbian
 
@@ -45,6 +45,7 @@ To configure the Raspberry Pi run the following command:
     sudo raspi-config 
 
 - Run: "Expand Filesystem". This is important since the Raspbian SD Card image is adjusted to fit the smallest SD card size that can contain everything. 
+- Run: "Change User Password".	 
 - Run: "Internationalisations Options". Change timezone. Correct time is important when working with bats.
 - Run: "Advanced Options". Change hostname if there are more than one Raspberry Pi in the network. For example "wurb-1"
 
@@ -79,7 +80,7 @@ Add this at the end of /etc/wpa_supplicant/wpa_supplicant.conf. Select the part 
     	priority=90
     }
 
-Reboot and check if the if WiFi is up and running. If it is you can remove the Ethernet cable and continue over WiFi.  
+Reboot and check if the if WiFi is up and running. If it is, then you can remove the Ethernet cable and continue over WiFi.  
 
     sudo reboot # Wait and login after reboot.
     ifconfig wlan0
@@ -107,53 +108,62 @@ Commands to mount/unmount the USB media. If you always shut down the Raspberry P
 
 ### Python, install modules
 
-Python 2.7 should already be installed on your Raspberry Pi. Install aditional python modules:
+Python 2.7 should already be installed on your Raspberry Pi. Install additional python modules:
 
+    sudo apt-get install python-numpy python-matplotlib python-scipy
+    sudo apt-get install subversion # For checkout/update from GitHub.
     sudo apt-get install python-setuptools
     sudo easy_install pip
-    #sudo apt-get install python-dev ipython # Not needed.
-    sudo apt-get install python-numpy python-matplotlib python-scipy 
-    sudo apt-get install cython
-    sudo apt-get install python-pyaudio # For accessing sound cards.
-    sudo apt-get install subversion # For export from GitHub.
     sudo pip install django # Django web framework.
     sudo pip install pytz # Timezones.
 
+The latest version of PyAudio is not available via apt-get. Install using pip instead.
+    
+    sudo apt-get install python-all-dev
+    sudo apt-get install portaudio19-dev
+    sudo pip install pyaudio
 
-### Download and install CloudedBats
+### Download and install CloudedBats 
+
+Create a new directory for the webserver part of CloudedBats. Download the source code from CloudedBats. I'm using Subversion (SVN) since it is a little bit easier to use if you only want to check out something from a git repository.
+
+Create a new settings.py file from the template version. This means that next time you update the code your settings.py file will not be modified, just the template version. Sometimes there will be important additions in the template version, but I will try to mention that in the release log when it happens.   
 
     cd /home/pi
-    mkdir cloudedbats_webserver
-    cd cloudedbats_webserver
+    mkdir cloudedbats
+    mkdir cloudedbats/wurb_webserver
+    cd cloudedbats/wurb_webserver
+    
     svn checkout https://github.com/cloudedbats/cloudedbats/trunk/django_cloudedbats_wurb
+    
     cd django_cloudedbats_wurb
     cp django_cloudedbats_wurb/TEMPLATE_settings.py django_cloudedbats_wurb/settings.py # Copy the default settings file.
     python manage.py migrate # Create the database tables.
 
 ### Configure CloudedBats
 
-The CloudedBats web server can be configured by editing the settings.py file. Replace all places where you find the text string "REPLACE". Also modify other past like time zone etc.
+The CloudedBats web server can be configured by editing the settings.py file. Replace all places where you find the text string "REPLACE". Also modify other parts like time zone etc.
 
-    sudo nano /home/pi/cloudedbats_webserver/django_cloudedbats_wurb/django_cloudedbats_wurb/settings.py
+    sudo nano /home/pi/cloudedbats/wurb_webserver/django_cloudedbats_wurb/django_cloudedbats_wurb/settings.py
 
 ### Update the CloudedBats software
 
 This should be done when you want to download the latest stable version of CloudedBats.
 
-    cd /home/pi/cloudedbats_webserver/
-    svn update cloudedbats_webserver
+    cd /home/pi/cloudedbats/wurb_webserver
+    svn update django_cloudedbats_wurb
 
 ### Start the CloudedBats web server
 
 The Django development kit contains a lightweight web server to be used during development and test. Commands to start the web server:
 
-    cd /home/pi/django_cloudedbats_wurb/
+    cd /home/pi/cloudedbats/wurb_webserver/django_cloudedbats_wurb/
     python manage.py runserver 0.0.0.0:8000
 
 When the web server is running it can be accessed from a web browser. Enter the web address, or use another name if you changed hostname earlier. Use IP number if your computer doesn't support Bonjour. Some possible  for web addresses:
 
      http://raspberrypi.local:8000
-     http://wyrb-1.local:8000
+     http://wurb-1.local:8000
      http://10.0.1.99:8000
 
 If you want CloudedBats to be started directly when the Raspberry Pi i powered on you need to add some rows to /etc/rc.local. 
@@ -162,44 +172,57 @@ If you want CloudedBats to be started directly when the Raspberry Pi i powered o
 
 Add this before "exit 0" to let the user 'pi' run the web server:
 
-    sudo -u pi python /home/pi/django_cloudedbats_wurb/manage.py runserver 0.0.0.0:8000 &
+    sudo -u pi python /home/pi/cloudedbats/wurb_webserver/django_cloudedbats_wurb/manage.py runserver 0.0.0.0:8000 &
 
+## Start using the WURB
+
+Connect the microphone and the USB memory. Reboot the WURB. 
+
+    sudo reboot
+
+Most external USB sound card should work. I have tested with Pettersson M500-384, SAMSON Go Mic and iMic from GRIFFIN. The iMic, or similar, can be used to record the heterodyne (HET), frequency division (FD) or time expanded (TE) signal from an ordinary Bat Detector. 
+
+Use a web browser in the same network to access the WURB. One of these style of addresses should work depending on support for Bonjour and your settings.
+
+     http://raspberrypi.local:8000
+     http://wurb-1.local:8000
+     http://10.0.1.99:8000
+
+Go to the Setup page. An example setup is as follows:
+
+- **WURB name :** WURB-1
+- **Recording type:** FS-384: Full spectrum, 384 kHz.
+- **Sound source:** Pettersson M500-384kHz USB Ultr: Audio (hw:1,0)
+- **ADC resolution:** 16 bits
+- **Channels:** Mono
+- **Each record length:** 10 min
+- **Total record length:** 15 h
+- **Directory for files:** /media/usb/wurb-1
+- **Latitude (DD):** 59.327
+- **Longitude (DD):** 18.072
+ 
+Go to the Control page. Now you can control your WURB.
+
+This release only contains basic recording functionality. More features will come in in future releases. Please check the timeline document (TBD).
 
 ## Some useful commands on Raspberry Pi
 
-#### Shutdown/reboot
+Some useful commands to be used when accessing the WURB via ssh and a terminal window:
 
     sudo shutdown  # After 1 minute
     sudo shutdown -h now # Immediate. 
     sudo halt # Also immediate.
     sudo reboot
-
-#### Update Raspbian
-
+    
+    df #Check disk space.
+    df -h # -h is for humans.
+    
+    cd /media/usb/wurb-1
+    ls -l
+    
     sudo apt-get update
     sudo apt-get upgrade
-
-#### Check disk space.
-
-    df
-    df -Bm # Unit = MB.
-    df -h # -h is for humans.
-
-#### IP info
-
+    
     hostname -I 
     ifconfig
     ifconfig wlan0
-
-
-#### Misc. commands
-
-    ls /proc
-    cat /proc/cpuinfo
-    cat /proc/meminfo
-    cat /proc/mempartitions
-    cat /proc/partitions
-    cat /proc/version
-    cat /proc/uptime
-    cat /proc/filesystems
-    vcgencmd measure_temp
