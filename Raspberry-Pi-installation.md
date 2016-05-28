@@ -59,7 +59,7 @@ Set up the Raspberry Pi to connect to your wireless networks.
 
     sudo nano /etc/wpa_supplicant/wpa_supplicant.conf
 
-Add this at the end of /etc/wpa_supplicant/wpa_supplicant.conf. Select the part that match  your type of network and replace the ssid name and password. A high priority number is used to select that network if multiple networks are available.
+Add this at the end of /etc/wpa_supplicant/wpa_supplicant.conf. Select the part that match your type of network and replace the ssid name and password. A high priority number is used to select that network if multiple networks are available.
 
 **Important note**: Use tab, not spaces, for indentation on each row:
 
@@ -80,7 +80,7 @@ Add this at the end of /etc/wpa_supplicant/wpa_supplicant.conf. Select the part 
     	priority=90
     }
 
-Reboot and check if the if WiFi is up and running. If it is, then you can remove the Ethernet cable and continue over WiFi.  
+Reboot and check if WiFi is up and running. If it is, then you can remove the Ethernet cable and continue over WiFi.  
 
     sudo reboot # Wait and login after reboot.
     ifconfig wlan0
@@ -142,7 +142,7 @@ Create a new settings.py file from the template version. This means that next ti
 
 ### Configure CloudedBats
 
-The CloudedBats web server can be configured by editing the settings.py file. Replace all places where you find the text string "REPLACE". Also modify other parts like time zone etc.
+Editing the settings.py file can configure the CloudedBats web server. Replace all places where you find the text string "REPLACE". Also modify other parts like time zone etc.
 
     sudo nano /home/pi/cloudedbats/wurb_webserver/django_cloudedbats_wurb/django_cloudedbats_wurb/settings.py
 
@@ -160,7 +160,7 @@ The Django development kit contains a lightweight web server to be used during d
     cd /home/pi/cloudedbats/wurb_webserver/django_cloudedbats_wurb/
     python manage.py runserver 0.0.0.0:8000
 
-When the web server is running it can be accessed from a web browser. Enter the web address, or use another name if you changed hostname earlier. Use IP number if your computer doesn't support Bonjour. Some possible  for web addresses:
+When the web server is running it can be accessed from a web browser. Enter the web address, or use another name if you changed hostname earlier. Use IP number if your computer doesn't support Bonjour. Some possible for web addresses:
 
      http://raspberrypi.local:8000
      http://wurb-1.local:8000
@@ -203,7 +203,7 @@ Go to the Setup page. An example setup is as follows:
  
 Go to the Control page. Now you can control your WURB.
 
-This release only contains basic recording functionality. More features will come in in future releases. Please check the timeline document (TBD).
+This release only contains basic recording functionality. More features will come in future releases. Please check the timeline document (TBD).
 
 ## Some useful commands on Raspberry Pi
 
